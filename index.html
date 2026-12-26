@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stream Hub - Continue Watching</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #0f172a;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background-color: #1e293b;
+      padding: 1rem 2rem;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      color: #38bdf8;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .tab-btn {
+      padding: 0.5rem 1rem;
+      background-color: #0f172a;
+      color: #94a3b8;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background-color: #38bdf8;
+      color: #0f172a;
+      border-color: #38bdf8;
+    }
+
+    main {
+      flex: 1;
+      max-width: 1200px;
+      width: 100%;
+      margin: 1.5rem auto;
+      padding: 0 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .search-section {
+      background-color: #1e293b;
+      padding: 1.25rem;
+      border-radius: 8px;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .input-group input {
+      flex: 1;
+      min-width: 200px;
+      padding: 0.75rem 1rem;
+      background-color: #0f172a;
+      border: 1px solid #334155;
+      color: #ffffff;
+      border-radius: 6px;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .input-group input:focus {
+      border-color: #38bdf8;
+    }
+
+    .input-group button {
+      padding: 0.75rem 1.5rem;
+      background-color: #38bdf8;
+      color: #0f172a;
+      border: none;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .active-media {
+      display: flex;
+      gap: 1.5rem;
+      background-color: #1e293b;
+      padding: 1rem;
+      border-radius: 8px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .active-media img {
+      width: 120px;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid #334155;
+    }
+
+    .active-media .details {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .active-media h2 {
+      font-size: 1.25rem;
+      color: #38bdf8;
+    }
+
+    .active-media p {
+      font-size: 0.875rem;
+      color: #94a3b8;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .ep-controls {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      margin-top: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .ep-controls input[type="number"] {
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid #334155;
+      padding: 0.4rem 0.6rem;
+      border-radius: 4px;
+      outline: none;
+      width: 60px;
+    }
+
+    .btn-action {
+      background: #334155;
+      color: #fff;
+      border: none;
+      padding: 0.4rem 0.8rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .btn-action:hover {
+      background: #38bdf8;
+      color: #0f172a;
+    }
+
+    .autoplay-toggle {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.85rem;
+      color: #38bdf8;
+      margin-left: auto;
+    }
+
+    .player-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      background-color: #1e293b;
+      padding: 0.75rem 1rem;
+      border-radius: 8px 8px 0 0;
+      border: 1px solid #334155;
+      border-bottom: none;
+    }
+
+    .server-group {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .server-label {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      margin-right: 0.25rem;
+    }
+
+    .server-select {
+      padding: 0.35rem 0.75rem;
+      background-color: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #38bdf8;
+      border-radius: 5px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .player-note {
+      font-size: 0.78rem;
+      color: #94a3b8;
+    }
+
+    .player-wrapper {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      background-color: #000;
+      border-radius: 0 0 8px 8px;
+      overflow: hidden;
+      border: 1px solid #334155;
+    }
+
+    .player-wrapper iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .category-section {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .section-title {
+      font-size: 1.2rem;
+      color: #f8fafc;
+      font-weight: 700;
+    }
+
+    .clear-btn {
+      background: transparent;
+      border: 1px solid #475569;
+      color: #94a3b8;
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .clear-btn:hover {
+      color: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 1rem;
+    }
+
+    .movie-card {
+      background-color: #1e293b;
+      border-radius: 6px;
+      overflow: hidden;
+      cursor: pointer;
+      border: 1px solid #334155;
+      transition: transform 0.2s, border-color 0.2s;
+      position: relative;
+    }
+
+    .movie-card:hover {
+      transform: translateY(-4px);
+      border-color: #38bdf8;
+    }
+
+    .movie-card img {
+      width: 100%;
+      height: 185px;
+      object-fit: cover;
+    }
+
+    .movie-card .rating-badge {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: rgba(15, 23, 42, 0.85);
+      color: #facc15;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid #334155;
+    }
+
+    .movie-card .progress-badge {
+      position: absolute;
+      bottom: 34px;
+      left: 6px;
+      background: rgba(2, 132, 199, 0.92);
+      color: #ffffff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .movie-card .info {
+      padding: 0.5rem;
+    }
+
+    .movie-card .title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Stream Hub</h1>
+    <div class="nav-tabs">
+      <button class="tab-btn active" id="btn-movies" onclick="switchMode('movies')">Movies</button>
+      <button class="tab-btn" id="btn-anime" onclick="switchMode('anime')">Anime & Series</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="search-section">
+      <div class="input-group">
+        <input type="text" id="search-query" placeholder="Search any movie or anime title..." onkeypress="if(event.key==='Enter') searchMedia()">
+        <button onclick="searchMedia()">Search</button>
+      </div>
+    </div>
+
+    <!-- Active Details -->
+    <div id="media-details" class="active-media" style="display: none;">
+      <img id="active-poster" src="" alt="Poster">
+      <div class="details">
+        <h2 id="active-title">Title</h2>
+        <p id="active-summary">Overview...</p>
+
+        <!-- Controls for Anime/TV Episodes -->
+        <div id="series-controls" class="ep-controls" style="display: none;">
+          <label>Season:</label>
+          <input type="number" id="season-num" value="1" min="1" onchange="updateSeriesProgress()">
+
+          <label>Episode:</label>
+          <input type="number" id="episode-num" value="1" min="1" onchange="updateSeriesProgress()">
+
+          <button class="btn-action" onclick="playNextEpisode()">Next Episode ⏭</button>
+
+          <div class="autoplay-toggle">
+            <input type="checkbox" id="autoplay-check" checked>
+            <label for="autoplay-check">Autoplay Next</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Player & Server Switcher -->
+    <div>
+      <div class="player-bar">
+        <div class="server-group">
+          <label for="server-select" class="server-label">Source:</label>
+          <select id="server-select" class="server-select" onchange="switchServer(this.value)">
+            <option value="cinesrc">CineSrc</option>
+            <option value="nova">Nova</option>
+            <option value="crimson">Crimson</option>
+            <option value="helix" selected>Helix</option>
+            <option value="astra">Astra</option>
+            <option value="ironclad">Ironclad</option>
+            <option value="vale">Vale</option>
+            <option value="lumen">Lumen</option>
+            <option value="cipher">Cipher</option>
+            <option value="vidlink">VidLink</option>
+            <option value="multiembed">MultiEmbed</option>
+            <option value="vidsrcme">VidSrc.me</option>
+            <option value="moviesapi">MoviesAPI</option>
+          </select>
+        </div>
+        <span class="player-note" id="server-status">Selected: Helix</span>
+      </div>
+
+      <div class="player-wrapper">
+        <iframe
+          id="stream-player"
+          src="https://vidlink.pro/movie/550?primaryColor=38bdf8&autoplay=false"
+          width="100%"
+          height="100%"
+          frameborder="0"
+          allow="autoplay; fullscreen; picture-in-picture"
+          allowfullscreen>
+        </iframe>
+      </div>
+    </div>
+
+    <!-- Continue Watching Section -->
+    <div id="continue-section" class="category-section" style="display: none;">
+      <div class="section-header">
+        <div class="section-title">⏯ Continue Watching</div>
+        <button class="clear-btn" onclick="clearContinueWatching()">Clear History</button>
+      </div>
+      <div id="continue-grid" class="results-grid"></div>
+    </div>
+
+    <!-- Similar Media Row -->
+    <div id="similar-section" class="category-section" style="display: none;">
+      <div class="section-title">Similar Titles</div>
+      <div id="similar-grid" class="results-grid"></div>
+    </div>
+
+    <!-- Category Grids -->
+    <div class="category-section">
+      <div class="section-title" id="cat-1-title">🔥 Trending Movies</div>
+      <div id="grid-1" class="results-grid"></div>
+    </div>
+
+    <div class="category-section">
+      <div class="section-title" id="cat-2-title">⭐ Top Rated</div>
+      <div id="grid-2" class="results-grid"></div>
+    </div>
+
+    <!-- Search Matches at the Bottom -->
+    <div id="search-results-section" class="category-section" style="display: none;">
+      <div class="section-header">
+        <div class="section-title" id="search-results-title">🔎 Search Matches</div>
+        <button class="clear-btn" onclick="clearSearchResults()">Hide Results</button>
+      </div>
+      <div id="search-results-grid" class="results-grid"></div>
+    </div>
+  </main>
+
+  <script>
+    const API_KEY = 'e55425032d3d0f371fc776f302e7c09b';
+    const STORAGE_KEY = 'stream_hub_continue_watching';
+
+    const SERVER_CONFIG = {
+      cinesrc: {
+        label: 'CineSrc',
+        url: (id, type, s, e) =>
+          type === 'tv'
+            ? `https://cinesrc.st/embed/tv/${id}?s=${s}&e=${e}`
+            : `https://cinesrc.st/embed/movie/${id}`
+      },
+      nova: {
+        label: 'Nova',
+        url: (id, type, s, e, startAt) =>
+          type === 'tv'
+            ? `https://vidlink.pro/tv/${id}/${s}/${e}?primaryColor=38bdf8&autoplay=true${startAt > 0 ? `&startAt=${startAt}` : ''}`
+            : `https://vidlink.pro/movie/${id}?primaryColor=38bdf8&autoplay=true${startAt > 0 ? `&startAt=${startAt}` : ''}`
+      },
+      crimson: {
+        label: 'Crimson',
+        url: (id, type, s, e) =>
+          type === 'tv'
+            ? `https://multiembed.mov/?video_id=${id}&tmdb=1&s=${s}&e=${e}`
+            : `https://multiembed.mov/?video_id=${id}&tmdb=1`
+      },
+      helix: {
+        label: 'Helix',
+        url: (id, type, s, e, startAt) =>
+          type === 'tv'
+            ? `https://vidlink.pro/tv/${id}/${s}/${e}?primaryColor=38bdf8&autoplay=true${startAt > 0 ? `&startAt=${startAt}` : ''}`
+            : `https://vidlink.pro/movie/${id}?primaryColor=38bdf8&autoplay=true${startAt > 0 ? `&startAt=${startAt}` : ''}`
+      },
+      astra: {
+        label: 'Astra',
+        url: (id, type, s, e) =>
+          type === 'tv'
+            ? `https://vidsrcme.ru/embed/tv?tmdb=${id}&season=${s}&episode=${e}`
+            : `https://vidsrcme.ru/embed/movie?tmdb=${id}`
+      },
+      ironclad: {
+        label: 'Ironclad',
+        url: (id, type, s, e) =>
+          type === 'tv'
+            ? `https://moviesapi.to/tv/${id}-${s}-${e}`
+            : `https://moviesapi.to/movie/${id}`
+      },
+      vale: {
+        label: 'Vale',
+        url: (id, type, s, e) =>
+          type === 'tv'
+            ? `https://multiembed.mov/?video_id=${id}&tmdb=1&s=${s}&e=${e}`
+            : `https://multiembed.mov/?video_id=${id}&tmdb=1`
+      },
+      lumen: {
+        label: 'Lumen',
+        url: (id, type, s, e) =>
+          type === 'tv'
+            ? `https://vidsrcme.ru/embed/tv?tmdb=${id}&season=${s}&episode=${e}`
+            : `https://vidsrcme.ru/embed/movie?tmdb=${id}`
+      },
+      cipher: {
+        label: 'Cipher',
+        url: (id, type, s, e) =>
+          type === 'tv'
+            ? `https://moviesapi.to/tv/${id}-${s}-${e}`
+            : `https://moviesapi.to/movie/${id}`
+      },
+      vidlink: {
+        label: 'VidLink',
+        url: (id, type, s, e, startAt) =>
+          type === 'tv'
+            ? `https://vidlink.pro/tv/${id}/${s}/${e}?primaryColor=38bdf8&autoplay=true${startAt > 0 ? `&startAt=${startAt}` : ''}`
+            : `https://vidlink.pro/movie/${id}?primaryColor=38bdf8&autoplay=true${startAt > 0 ? `&startAt=${startAt}` : ''}`
+      },
+      multiembed: {
+        label: 'MultiEmbed',
+        url: (id, type, s, e) =>
+          type === 'tv'
+            ? `https://multiembed.mov/?video_id=${id}&tmdb=1&s=${s}&e=${e}`
+            : `https://multiembed.mov/?video_id=${id}&tmdb=1`
+      },
+      vidsrcme: {
+        label: 'VidSrc.me',
+        url: (id, type, s, e) =>
+          type === 'tv'
+            ? `https://vidsrcme.ru/embed/tv?tmdb=${id}&season=${s}&episode=${e}`
+            : `https://vidsrcme.ru/embed/movie?tmdb=${id}`
+      },
+      moviesapi: {
+        label: 'MoviesAPI',
+        url: (id, type, s, e) =>
+          type === 'tv'
+            ? `https://moviesapi.to/tv/${id}-${s}-${e}`
+            : `https://moviesapi.to/movie/${id}`
+      }
+    };
+
+    let currentServer = 'helix';
+    let currentMode = 'movies';
+    let currentMedia = { id: 550, type: 'movie', title: 'Fight Club', poster: '', season: 1, episode: 1, timestamp: 0 };
+    let seasonsData = [];
+
+    window.onload = () => {
+      renderContinueWatching();
+      loadMoviesView();
+
+      window.addEventListener('message', (event) => {
+        if (!event.data) return;
+        let payload = event.data;
+        if (typeof payload === 'string') {
+          try { payload = JSON.parse(payload); } catch (e) { return; }
+        }
+
+        if (payload.type === 'PLAYER_EVENT' && payload.data && currentMedia) {
+          const { event: playerEvent, currentTime } = payload.data;
+
+          if (playerEvent === 'timeupdate' && currentTime > 5) {
+            const sec = Math.floor(currentTime);
+            if (sec % 10 === 0 && currentMedia.timestamp !== sec) {
+              currentMedia.timestamp = sec;
+              saveContinueWatching(currentMedia);
+            }
+          }
+
+          if (playerEvent === 'ended') {
+            const autoPlayEnabled = document.getElementById('autoplay-check').checked;
+            if (autoPlayEnabled && currentMedia.type === 'tv') {
+              playNextEpisode();
+            }
+          }
+        }
+      });
+    };
+
+    function switchServer(server) {
+      currentServer = server;
+      const cfg = SERVER_CONFIG[server] || SERVER_CONFIG.helix;
+      document.getElementById('server-status').innerText = `Selected: ${cfg.label}`;
+
+      if (currentMedia) {
+        const iframe = document.getElementById('stream-player');
+        iframe.src = buildEmbedUrl(
+          currentMedia.id,
+          currentMedia.type,
+          currentMedia.season || 1,
+          currentMedia.episode || 1,
+          currentMedia.timestamp || 0
+        );
+      }
+    }
+
+    function buildEmbedUrl(id, type, season = 1, episode = 1, startAt = 0) {
+      const cfg = SERVER_CONFIG[currentServer] || SERVER_CONFIG.helix;
+      return cfg.url(id, type, season, episode, startAt);
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+      document.getElementById('btn-movies').classList.toggle('active', mode === 'movies');
+      document.getElementById('btn-anime').classList.toggle('active', mode === 'anime');
+
+      if (mode === 'movies') {
+        loadMoviesView();
+      } else {
+        loadAnimeView();
+      }
+    }
+
+    async function loadMoviesView() {
+      document.getElementById('cat-1-title').innerText = '🔥 Trending Movies';
+      document.getElementById('cat-2-title').innerText = '⭐ Top Rated Movies';
+      fetchGridData('trending/movie/day', 'grid-1', 'movie');
+      fetchGridData('movie/top_rated', 'grid-2', 'movie');
+    }
+
+    async function loadAnimeView() {
+      document.getElementById('cat-1-title').innerText = '🌸 Popular Anime Series';
+      document.getElementById('cat-2-title').innerText = '⭐ Top Rated Anime';
+      fetchGridData('discover/tv?with_genres=16&sort_by=popularity.desc', 'grid-1', 'tv');
+      fetchGridData('discover/tv?with_genres=16&sort_by=vote_average.desc&vote_count.gte=100', 'grid-2', 'tv');
+    }
+
+    async function fetchGridData(endpoint, gridId, mediaType) {
+      try {
+        const url = `https://api.themoviedb.org/3/${endpoint}${endpoint.includes('?') ? '&' : '?'}api_key=${API_KEY}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data.results) {
+          renderGrid(data.results.slice(0, 12), gridId, mediaType);
+        }
+      } catch (err) {
+        console.error(`Error loading ${endpoint}`, err);
+      }
+    }
+
+    function renderGrid(items, gridId, mediaType) {
+      const grid = document.getElementById(gridId);
+      grid.innerHTML = '';
+
+      items.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'movie-card';
+        card.onclick = () => playMedia(item.id, mediaType);
+
+        const title = item.title || item.name;
+        const poster = item.poster_path
+          ? `https://image.tmdb.org/t/p/w200${item.poster_path}`
+          : 'https://via.placeholder.com/140x190?text=No+Poster';
+        const rating = item.vote_average ? item.vote_average.toFixed(1) : 'N/A';
+
+        card.innerHTML = `
+          <span class="rating-badge">★ ${rating}</span>
+          <img src="${poster}" alt="${title}">
+          <div class="info">
+            <div class="title">${title}</div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function clearSearchResults() {
+      document.getElementById('search-results-section').style.display = 'none';
+      document.getElementById('search-results-grid').innerHTML = '';
+    }
+
+    async function searchMedia() {
+      const query = document.getElementById('search-query').value.trim();
+      if (!query) return;
+
+      const type = currentMode === 'movies' ? 'movie' : 'tv';
+      try {
+        const res = await fetch(`https://api.themoviedb.org/3/search/${type}?api_key=${API_KEY}&query=${encodeURIComponent(query)}`);
+        const data = await res.json();
+
+        if (data.results && data.results.length > 0) {
+          const section = document.getElementById('search-results-section');
+          document.getElementById('search-results-title').innerText = `🔎 Top Matches for "${query}"`;
+          section.style.display = 'flex';
+          renderGrid(data.results.slice(0, 12), 'search-results-grid', type);
+          section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          clearSearchResults();
+          alert(`No ${type === 'movie' ? 'movies' : 'anime/shows'} found with that title.`);
+        }
+      } catch (err) {
+        alert('Network error while searching.');
+      }
+    }
+
+    async function playMedia(id, type, resumeSeason = 1, resumeEpisode = 1, resumeTimestamp = 0) {
+      const iframe = document.getElementById('stream-player');
+      const seriesControls = document.getElementById('series-controls');
+
+      if (type === 'tv') {
+        document.getElementById('season-num').value = resumeSeason;
+        document.getElementById('episode-num').value = resumeEpisode;
+        iframe.src = buildEmbedUrl(id, 'tv', resumeSeason, resumeEpisode, resumeTimestamp);
+        seriesControls.style.display = 'flex';
+      } else {
+        iframe.src = buildEmbedUrl(id, 'movie', 1, 1, resumeTimestamp);
+        seriesControls.style.display = 'none';
+      }
+
+      try {
+        const res = await fetch(`https://api.themoviedb.org/3/${type}/${id}?api_key=${API_KEY}`);
+        const media = await res.json();
+
+        if (type === 'tv' && media.seasons) {
+          seasonsData = media.seasons.filter(s => s.season_number > 0);
+        }
+
+        const title = media.title || media.name;
+        const poster = media.poster_path
+          ? `https://image.tmdb.org/t/p/w300${media.poster_path}`
+          : 'https://via.placeholder.com/120x180?text=No+Poster';
+
+        document.getElementById('media-details').style.display = 'flex';
+        document.getElementById('active-title').innerText = title;
+        document.getElementById('active-summary').innerText = media.overview || 'No overview available.';
+        document.getElementById('active-poster').src = poster;
+
+        currentMedia = {
+          id,
+          type,
+          title,
+          poster,
+          season: resumeSeason,
+          episode: resumeEpisode,
+          timestamp: resumeTimestamp
+        };
+
+        saveContinueWatching(currentMedia);
+        loadSimilarMedia(id, type);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        console.error('Error loading media details', err);
+      }
+    }
+
+    function updateSeriesProgress() {
+      if (!currentMedia || currentMedia.type !== 'tv') return;
+      const season = parseInt(document.getElementById('season-num').value) || 1;
+      const episode = parseInt(document.getElementById('episode-num').value) || 1;
+
+      currentMedia.season = season;
+      currentMedia.episode = episode;
+      currentMedia.timestamp = 0;
+
+      const iframe = document.getElementById('stream-player');
+      iframe.src = buildEmbedUrl(currentMedia.id, 'tv', season, episode, 0);
+
+      saveContinueWatching(currentMedia);
+    }
+
+    function playNextEpisode() {
+      if (!currentMedia || currentMedia.type !== 'tv') return;
+
+      let currentSeason = parseInt(document.getElementById('season-num').value) || 1;
+      let currentEpisode = parseInt(document.getElementById('episode-num').value) || 1;
+
+      const seasonInfo = seasonsData.find(s => s.season_number === currentSeason);
+      if (seasonInfo && currentEpisode >= seasonInfo.episode_count) {
+        currentSeason += 1;
+        currentEpisode = 1;
+      } else {
+        currentEpisode += 1;
+      }
+
+      document.getElementById('season-num').value = currentSeason;
+      document.getElementById('episode-num').value = currentEpisode;
+      updateSeriesProgress();
+    }
+
+    async function loadSimilarMedia(id, type) {
+      try {
+        const res = await fetch(`https://api.themoviedb.org/3/${type}/${id}/similar?api_key=${API_KEY}`);
+        const data = await res.json();
+        if (data.results && data.results.length > 0) {
+          document.getElementById('similar-section').style.display = 'flex';
+          renderGrid(data.results.slice(0, 12), 'similar-grid', type);
+        }
+      } catch (err) {
+        console.error('Error loading similar media', err);
+      }
+    }
+
+    // --- Continue Watching (localStorage) ---
+    function getContinueWatching() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveContinueWatching(entry) {
+      let list = getContinueWatching();
+      list = list.filter(item => !(item.id === entry.id && item.type === entry.type));
+      list.unshift({ ...entry, updatedAt: Date.now() });
+      list = list.slice(0, 12);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      renderContinueWatching();
+    }
+
+    function clearContinueWatching() {
+      localStorage.removeItem(STORAGE_KEY);
+      renderContinueWatching();
+    }
+
+    function formatTime(sec) {
+      if (!sec || sec <= 0) return '';
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return ` • ${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    function renderContinueWatching() {
+      const list = getContinueWatching();
+      const section = document.getElementById('continue-section');
+      const grid = document.getElementById('continue-grid');
+
+      if (list.length === 0) {
+        section.style.display = 'none';
+        return;
+      }
+
+      section.style.display = 'flex';
+      grid.innerHTML = '';
+
+      list.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'movie-card';
+        card.onclick = () => playMedia(item.id, item.type, item.season || 1, item.episode || 1, item.timestamp || 0);
+
+        const label = item.type === 'tv'
+          ? `S${item.season || 1} E${item.episode || 1}${formatTime(item.timestamp)}`
+          : (item.timestamp > 0 ? `Resume${formatTime(item.timestamp)}` : 'Movie');
+
+        card.innerHTML = `
+          <span class="progress-badge">${label}</span>
+          <img src="${item.poster}" alt="${item.title}">
+          <div class="info">
+            <div class="title">${item.title}</div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+  </script>
+
+</body>
+</html>
